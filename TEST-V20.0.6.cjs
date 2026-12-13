@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-(async()=>{let handlers={},scope='https://example.test/academy/',current='ga365:'+scope+':20.0.9',opened=[],deleted=[],writes=[],fail=false,p;
+(async()=>{let handlers={},scope='https://example.test/academy/',current='ga365:'+scope+':21.2.0',opened=[],deleted=[],writes=[],fail=false,p;
 const c={addAll:async r=>{if(fail)throw Error('offline');writes.push(...r)},match:async r=>new Response(typeof r==='string'?r:r.url)};
 vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{URL,Request,Response,Set,Promise,self:{registration:{scope},location:{origin:'https://example.test'},addEventListener:(n,f)=>handlers[n]=f},caches:{open:async k=>{opened.push(k);return c},keys:async()=>[current,'ga365:'+scope+':20.0.5-regression','ga365:https://example.test/other/:old','unrelated'],delete:async k=>deleted.push(k)},fetch:async()=>{throw Error('offline')}});
 let n=0;function check(label,ok){assert(ok,label);console.log(`${++n}. PASS ${label}`)}
