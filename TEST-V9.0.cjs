@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},parentElement:{},setAttribute(){},addEventListener(){},replaceChildren(){},append(){},appendChild(){},focus(){}});const document={createElement:()=>element(),createTextNode:s=>s,querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:',reload(){}},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 function reject(name,s){check(name,()=>{assert.throws(()=>run(s));return true})}
@@ -29,8 +28,8 @@ const beforeNavigation=JSON.stringify([...mem].filter(([k])=>k!=='academyUiV61')
 const journeys=JSON.parse(run('JSON.stringify(dsJourneys)'));
 for(const j of journeys){for(let i=0;i<j.steps.length;i++){const [fn,parent]=j.steps[i];check('launch '+j.id+' step '+(i+1)+' '+fn,()=>run(`dsStep(${JSON.stringify(j.id)},${i})&&uiState.recent[0]===${JSON.stringify(parent)}&&app.innerHTML.length>100&&!app.innerHTML.includes('Không mở được bước này')`));}}
 check('no unexpected data writes from navigation',()=>JSON.stringify([...mem].filter(([k])=>k!=='academyUiV61'))===beforeNavigation);
-check('PWA assets exist',()=>{const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8');const assets=[...sw.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return assets.length===84&&new Set(assets).size===84&&assets.every(a=>fs.existsSync(path.join(dir,a)))&&assets.includes('digital-school.js')&&assets.includes('GUIDE-V10.0.txt')&&assets.includes('TEST-V10.0.txt')&&sw.includes("prefix+'10.2-brand'")});
-check('manifest version and new script',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name.includes('V10.0')&&html.includes('src="digital-school.js"'));
+check('PWA assets exist',()=>{const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8');const assets=[...sw.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return assets.length===96&&new Set(assets).size===96&&assets.every(a=>fs.existsSync(path.join(dir,a)))&&assets.includes('digital-school.js')&&assets.includes('GUIDE-V10.0.txt')&&assets.includes('TEST-V10.0.txt')&&sw.includes("prefix+'21.1.0'")});
+check('manifest version and new script',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name==='AI THỰC CHIẾN'&&html.includes('src="digital-school.js"'));
 check('readiness includes journey status',()=>run('ssSnapshot().journeys===7&&ssSnapshot().journeyCheck&&ssReport(ssSnapshot()).includes("Lộ trình V10.0: 7")'));
 check('public Cloud config empty',()=>run('ccDefaults.url===""&&ccDefaults.key===""'));
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);

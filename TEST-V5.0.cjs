@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context);const results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 
@@ -29,7 +28,7 @@ check('restore apply exact target',()=>run(`(()=>{let m=new Map([['academyTheme'
 check('restore rollback after injected storage failure',()=>run(`(()=>{let m=new Map([['academyTheme','dark']]),fail=true;let s={getItem:k=>m.get(k)??null,setItem:(k,v)=>{if(fail){fail=false;throw Error('quota')}m.set(k,v)},removeItem:k=>m.delete(k)};try{epApply({academyScores:'{"1":4}'},s);return false}catch{return m.get('academyTheme')==='dark'&&!m.has('academyScores')}})()`));
 check('new integrated QA 14/14',()=>run(`(()=>{let q=epChecks();if(q.some(x=>!x.ok))throw Error(JSON.stringify(q));return q.length===14})()`));
 check('mobile guidance accurate',()=>run(`epMobile();app.innerHTML.includes('không đồng bộ dữ liệu')&&app.innerHTML.includes('có thể cần mạng')`));
-check('PWA manifest and cache version',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name.includes('V10.0')&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'10.2-brand'"));
+check('PWA manifest and cache version',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name==='AI THỰC CHIẾN'&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.1.0'"));
 check('all shell assets exist',()=>[...fs.readFileSync(path.join(dir,'sw.js'),'utf8').matchAll(/'\.\/([^']+)'/g)].every(m=>fs.existsSync(path.join(dir,m[1]))));
 check('old cloud config blank',()=>run(`ccDefaults.url===''&&ccDefaults.key===''`));
 results.forEach((s,i)=>console.log(`${i+1}. PASS ${s}`));console.log('TOTAL',results.length,'ROUTES',run('epRoutes.length'));

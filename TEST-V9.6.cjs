@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},replaceChildren(){this.innerHTML=""},append(){},focus(){this.focused=true},scrollIntoView(){this.scrolled=true}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},createElement(){return element()},createTextNode(t){return t},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({performance:require("perf_hooks").performance,console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 
@@ -46,5 +45,5 @@ check('write failure handled without removing plans',()=>{run('wfWrite([old96]);
 check('corrupt data not overwritten',()=>run('localStorage.setItem(wfKey,"bad");!uw96Hub()&&localStorage.getItem(wfKey)==="bad"'));
 check('delete after concurrent change refused',()=>{run('wfWrite([p96]);wfOpen(p96.id)');context.confirm=()=>{run('wfWrite([wfRev(p96,{title:"Mới"})])');return true};run('wfDelete()');context.confirm=()=>true;return run('wfRead().length===1&&wfRead()[0].title==="Mới"')});
 check('QA 14 checks',()=>run('epChecks().length===14&&epChecks().every(x=>x.ok)'));
-check('PWA version and assets',()=>{const s=fs.readFileSync(path.join(dir,'sw.js'),'utf8'),a=[...s.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return a.length===84&&new Set(a).size===84&&a.every(x=>fs.existsSync(path.join(dir,x)))&&a.includes('unified-workflow.js')&&s.includes("prefix+'10.2-brand'")&&html.includes('src="unified-workflow.js"')});
+check('PWA version and assets',()=>{const s=fs.readFileSync(path.join(dir,'sw.js'),'utf8'),a=[...s.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return a.length===96&&new Set(a).size===96&&a.every(x=>fs.existsSync(path.join(dir,x)))&&a.includes('unified-workflow.js')&&s.includes("prefix+'21.0.0'")&&html.includes('src="unified-workflow.js"')});
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);

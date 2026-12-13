@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',isConnected:true,dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context);const results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 
@@ -41,11 +40,11 @@ await run(`qaUpdate()`);check('duplicate PWA check suppressed',()=>run(`updates=
 run(`qaReg={waiting:{},update:async()=>{}}`);await run(`qaUpdate()`);check('pending update asks to save and close',()=>run(`document.getElementById('qaNotice').textContent.includes('Lưu bài')`));
 run(`qaReg={update:async()=>{throw Error('network')}}`);await run(`qaUpdate()`);check('update failure releases lock',()=>run(`!qaUpdating&&document.getElementById('qaNotice').textContent.includes('Không kiểm tra')`));
 // SW behavior simulated, no browser/actual caching claims.
-const handlers={},scope='https://example.test/academy/',writes=[],deletes=[];const c={addAll:async reqs=>writes.push(...reqs),match:async r=>({cached:typeof r==='string'?r:r.url})};const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8');vm.runInNewContext(sw,{URL,Request,Set,Promise,self:{registration:{scope},location:{origin:'https://example.test'},addEventListener:(n,f)=>handlers[n]=f},caches:{open:async()=>c,keys:async()=>['ga365:'+scope+':7.2','ga365:'+scope+':10.2-brand','other'],delete:async k=>deletes.push(k)},fetch:async()=>{throw Error('unexpected network')}});
+const handlers={},scope='https://example.test/academy/',writes=[],deletes=[];const c={addAll:async reqs=>writes.push(...reqs),match:async r=>({cached:typeof r==='string'?r:r.url})};const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8');vm.runInNewContext(sw,{URL,Request,Set,Promise,self:{registration:{scope},location:{origin:'https://example.test'},addEventListener:(n,f)=>handlers[n]=f},caches:{open:async()=>c,keys:async()=>['ga365:'+scope+':7.2','ga365:'+scope+':21.1.0','other'],delete:async k=>deletes.push(k)},fetch:async()=>{throw Error('unexpected network')}});
 let p;handlers.install({waitUntil:x=>p=x});await p;check('precache only one HTML copy and no forced skipWaiting',()=>writes.filter(r=>r.url===scope+'index.html').length===1&&!writes.some(r=>r.url===scope)&&writes.every(r=>r.cache==='reload'));
 handlers.activate({waitUntil:x=>p=x});await p;check('activation removes only previous scoped cache',()=>deletes.length===1&&deletes[0].endsWith(':7.2'));
 handlers.fetch({request:{url:scope+'?from=home',mode:'navigate',method:'GET',headers:new Headers()},respondWith:x=>p=x});const navigation=await p;check('root navigation returns cached index',()=>navigation.cached===scope+'index.html');
 let intercept=false;handlers.fetch({request:{url:scope+'video-1.mp4',mode:'cors',method:'GET',headers:new Headers({range:'bytes=0-10'})},respondWith:()=>intercept=true});check('range video request bypasses shell',()=>!intercept);
-check('version and all shell files present',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name.includes('V10.0')&&[...sw.matchAll(/'\.\/([^']+)'/g)].every(m=>fs.existsSync(path.join(dir,m[1]))));
+check('version and all shell files present',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name==='AI THỰC CHIẾN'&&[...sw.matchAll(/'\.\/([^']+)'/g)].every(m=>fs.existsSync(path.join(dir,m[1]))));
 results.forEach((x,i)=>console.log(`${i+1}. PASS ${x}`));console.log('TOTAL '+results.length);console.log('Node VM benchmark, 160 query workload, first pass ms '+elapsed.toFixed(1)+', repeat ms '+elapsed2.toFixed(1));
 })().catch(e=>{console.error(e);process.exitCode=1});

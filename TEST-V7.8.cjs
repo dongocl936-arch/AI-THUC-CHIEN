@@ -1,9 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-vm.runInContext(fs.readFileSync(path.join(dir,'slides-template.js'),'utf8'),context,{filename:'slides-template.js'});
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 function reject(name,s){check(name,()=>{assert.throws(()=>run(s));return true})}
@@ -55,5 +53,5 @@ check('AI prompt only configured topic not source, goal or stats; no request',()
 check('navigation clears draft',()=>run('tcDraft===null'));
 check('reset removes approval',()=>run("fill();tcExecute();tcEl('tcApprove').checked=true;tcReset();tcDraft===null&&!tcEl('tcApprove').checked&&tcEl('tcOut').value===''"));
 check('49 routes QA',()=>run('epRoutes.length===49&&epChecks().length===14&&epChecks().every(x=>x.ok)'));
-check('PWA assets',()=>html.includes('src="teaching-copilot.js"')&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./teaching-copilot.js')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name.includes('V10.0'));
+check('PWA assets',()=>html.includes('src="teaching-copilot.js"')&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./teaching-copilot.js')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name==='AI THỰC CHIẾN');
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);

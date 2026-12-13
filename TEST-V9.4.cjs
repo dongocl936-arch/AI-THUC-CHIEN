@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},focus(){this.focused=true},scrollIntoView(){this.scrolled=true}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({performance:require("perf_hooks").performance,console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 
@@ -32,7 +31,7 @@ check('benchmark bounded, aggregate only, no writes',()=>{const before=JSON.stri
 check('new benchmark accessible',()=>run('pfHub();app.innerHTML.includes("pfRun94()")'));
 check('benchmark output distinguishes first batch from cold',()=>run('pfRun94();document.getElementById("pfResult").textContent.includes("có thể đã dùng bộ nhớ đệm")'));
 check('QA 14/14 remains',()=>run('epChecks().length===14&&epChecks().every(x=>x.ok)'));
-check('PWA assets exist and cache version',()=>{const s=fs.readFileSync(path.join(dir,'sw.js'),'utf8'),a=[...s.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return a.length===84&&new Set(a).size===84&&a.every(x=>fs.existsSync(path.join(dir,x)))&&s.includes("prefix+'10.2-brand'")});
+check('PWA assets exist and cache version',()=>{const s=fs.readFileSync(path.join(dir,'sw.js'),'utf8'),a=[...s.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return a.length===96&&new Set(a).size===96&&a.every(x=>fs.existsSync(path.join(dir,x)))&&s.includes("prefix+'21.0.0'")});
 // Warm-cache benchmark, alternate order; compare identical results before timing.
 const bench=run(`(()=>{const rq=['AI','Python','RAG','kiểm chứng thông tin','học máy','prompt','bản quyền','tìm kiếm nhị phân'],uq=u94.slice(0,13);const rbatch=fn=>{let n=0;for(let j=0;j<2;j++)for(const q of rq)n+=fn(q,rows94,6,'hybrid').length;return n};const ubatch=fn=>{let n=0;for(let j=0;j<40;j++)for(const q of uq)n+=fn(q).length;return n};const measure=(oldf,newf,batch)=>{batch(oldf);batch(newf);let a=[],b=[],ok=true;for(let i=0;i<5;i++){let x,y;if(i%2){y=pfMeasure(()=>batch(newf));x=pfMeasure(()=>batch(oldf));}else{x=pfMeasure(()=>batch(oldf));y=pfMeasure(()=>batch(newf));}ok=ok&&x.value===y.value;a.push(x.ms);b.push(y.ms);}return {baseline:pfMedian(a),optimized:pfMedian(b),match:ok,baselineRuns:a,optimizedRuns:b}};return {rag:measure(baselineRank94,irRank,rbatch),ux:measure(baselineUx94,uxSearch,ubatch),ragQueries:16,uxQueries:520,rounds:5};})()`);
 check('benchmark hit totals identical',()=>bench.rag.match&&bench.ux.match);

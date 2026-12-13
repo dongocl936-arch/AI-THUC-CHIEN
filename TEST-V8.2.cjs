@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},focus(){this.focused=true},scrollIntoView(){this.scrolled=true}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({performance:require("perf_hooks").performance,console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 (async()=>{
@@ -11,7 +10,7 @@ check('PPTX script not in startup HTML',()=>!html.includes('<script src="slides-
 check('loader included in startup HTML',()=>html.includes('<script src="performance-monitor.js"></script>'));
 check('template not allocated at startup',()=>run('!pfSlidesReady()&&pfSlideState==="idle"'));
 check('QA remains 14/14 before template',()=>run('epChecks().length===14&&epChecks().every(x=>x.ok)'));
-check('PPTX asset and monitor in PWA shell',()=>{let s=fs.readFileSync(path.join(dir,'sw.js'),'utf8');return s.includes("prefix+'10.2-brand'")&&s.includes('./slides-template.js')&&s.includes('./performance-monitor.js')});
+check('PPTX asset and monitor in PWA shell',()=>{let s=fs.readFileSync(path.join(dir,'sw.js'),'utf8');return s.includes("prefix+'21.1.0'")&&s.includes('./slides-template.js')&&s.includes('./performance-monitor.js')});
 check('search index covers all routes',()=>run('epSearchIndex.size===49&&uiSearchIndex.size===49'));
 run(`function baselineSearch(q='',g='all',role='all'){const groups=Object.hasOwn(uiRoles,role)?uiRoles[role].groups:[];const tokens=epNorm(q).split(/\\s+/).filter(Boolean);return epRoutes.filter(r=>(g==='all'||r.id===g)&&(!groups.length||groups.includes(r.id))&&tokens.every(t=>epNorm([r.label,r.group,r.keywords,uiGroupNames[r.id]].join(' ')).includes(t)))}
 function baselineEp(q='',g='all'){const tokens=epNorm(q).split(/\\s+/).filter(Boolean);return epRoutes.filter(r=>(g==='all'||r.id===g)&&tokens.every(t=>epNorm([r.label,r.group,r.keywords].join(' ')).includes(t)))}
@@ -44,7 +43,7 @@ check('PPTX real Blob after load',()=>run('ecoPptx(Array.from({length:8},()=>["T
 assert(await run('pfLoadSlides()')===true);check('ready template not requested again',()=>run('loadedScripts.length===3'));
 check('late error cannot change successful state',()=>run('loadedScripts[2].onerror();pfSlideState==="ready"'));
 check('no dynamic script eval or external dependency',()=>{let s=fs.readFileSync(path.join(dir,'performance-monitor.js'),'utf8');return !/\beval\s*\(|new Function|https?:\/\/|fetch\(/.test(s)});
-check('manifest version',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name.includes('V10.0'));
+check('manifest version',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name==='AI THỰC CHIẾN');
 const bench=run(`(function(){let b=pfMeasure(()=>{let n=0;for(let i=0;i<150;i++)for(const q of qs)n+=baselineSearch(q).length;return n});let a=pfMeasure(()=>{let n=0;for(let i=0;i<150;i++)for(const q of qs)n+=uiMatches(q).length;return n});return {baseline:b.ms,optimized:a.ms,match:b.value===a.value,count:150*qs.length}})()`);check('benchmark result count identical',()=>bench.match);
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);console.log('Node VM search benchmark: '+JSON.stringify(bench));
 })().catch(e=>{console.error(e);process.exitCode=1});

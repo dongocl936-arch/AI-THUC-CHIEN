@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context);const results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 run(`var f={title:'Học máy',credit:'Nhóm học liệu mẫu',license:'CC-BY-4.0',source:'Nguồn thử nghiệm',text:'Học máy là một lĩnh vực AI.\\nDữ liệu cần kiểm chứng.',changes:'Không thay đổi'},r=oeMake(f,true),r2=oeMake({...f,title:'Kiểm chứng'},true),reject=fn=>{try{fn();return false}catch{return true}};`);
@@ -51,6 +50,6 @@ check('QA still passes',()=>run('epChecks().length===14&&epChecks().every(x=>x.o
  run(`oeWrite([r]);oeHub();oeEl('oePreview').isConnected=true;`);
  await run(`oeImport({files:[{size:100,text:async()=>JSON.stringify(oeEnvelope([r2]))}]})`);
  check('approved import merges',()=>run(`oeEl('oeImportConsent').checked=true;oeCommit();oeRead().length===2&&oePending===null`));
- check('shell includes new module and version',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'10.2-brand'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./open-education.js'));
+ check('shell includes new module and version',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.1.0'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./open-education.js'));
  results.forEach((s,i)=>console.log(`${i+1}. PASS ${s}`));console.log('TOTAL',results.length);
 })().catch(e=>{console.error(e);process.exitCode=1});

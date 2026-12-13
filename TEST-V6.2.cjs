@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context);const results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 (async()=>{
@@ -40,6 +39,6 @@ run(`localBusy=true;localClear()`);check('busy prevents clear',()=>run('localHis
 run(`localClear()`);check('clear removes context',()=>run('!localHistory.length&&localEl("localChat").textContent===""'));
 await run('localRelease()');check('unload clears model and lock',()=>run('localEngine===null&&!localActiveModel&&!localBusy'));
 check('integrated checks pass',()=>run('epChecks().length===14&&epChecks().every(x=>x.ok)'));
-check('version shell intact',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'10.2-brand'")&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name.includes('V10.0'));
+check('version shell intact',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.1.0'")&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN');
 results.forEach((t,i)=>console.log(`${i+1}. PASS ${t}`));console.log('TOTAL '+results.length);
 })().catch(e=>{console.error(e);process.exitCode=1});

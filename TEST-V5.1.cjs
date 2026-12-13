@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context);const results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 
@@ -35,6 +34,6 @@ check('merge old backup preserves pilot data',()=>run(`epRestorePlan({}, {[spKey
 check('hub renders and shows voluntary no network',()=>run(`spHub();app.innerHTML.includes('School Pilot')&&app.innerHTML.includes('không gửi phản hồi lên mạng')`));
 check('feedback form uses no free text fields',()=>run(`spFeedback();!app.innerHTML.includes('textarea')&&!app.innerHTML.includes('type="text"')&&app.innerHTML.includes('spConsent')`));
 check('coordinator renders structured stats',()=>run(`spWrite(spAdd(blank,[sample]).state);spCoordinator();app.innerHTML.includes('1 phiếu')&&app.innerHTML.includes('Xuất báo cáo tổng hợp XLSX')`));
-check('V5.2 manifest and shell',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name.includes('V10.0')&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'10.2-brand'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./school-pilot.js'));
+check('V5.2 manifest and shell',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN'&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.1.0'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./school-pilot.js'));
 check('14 integration QA including pilot backup',()=>run(`epChecks().length===14&&epChecks().every(r=>r.ok)`));
 results.forEach((s,i)=>console.log(`${i+1}. PASS ${s}`));console.log('TOTAL',results.length);

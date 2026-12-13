@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',isConnected:true,dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context);const results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 
@@ -47,5 +46,5 @@ check('matrix remove invalidates forms',()=>run(`iaRemoveRow(0);iaCurrentForms==
 check('draft approval guard',()=>run(`iaDraftUI();iaDrafts=drafts;iaEl('iaDraftApprove').checked=false;iaSaveDraft();exRead().length===b.length&&iaEl('iaStatus').textContent.includes('xác nhận')`));
 check('Excel and Word blobs',()=>run(`sxSheet([['Điểm',10]]).size>100&&sxDoc(exExamText(forms[0],false)).size>100`));
 check('QA 14/14',()=>run(`epChecks().length===14&&epChecks().every(x=>x.ok)`));
-check('cache and manifest',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'10.2-brand'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./intelligent-assessment.js')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name.includes('V10.0'));
+check('cache and manifest',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.1.0'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./intelligent-assessment.js')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN');
 results.forEach((x,i)=>console.log(`${i+1}. PASS ${x}`));console.log('TOTAL '+results.length);

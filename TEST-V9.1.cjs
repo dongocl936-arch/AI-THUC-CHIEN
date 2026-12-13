@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},parentElement:{},setAttribute(){},addEventListener(){},replaceChildren(){},append(){},appendChild(){},focus(){}});const document={createElement:()=>element(),createTextNode:s=>s,querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:',reload(){}},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 function reject(name,s){check(name,()=>{assert.throws(()=>run(s));return true})}
@@ -46,5 +45,5 @@ check('changed during confirmation blocks export',()=>run('confirm=()=>{spWrite(
 check('navigation clears approval snapshot and invalidates import',()=>run('confirm=()=>true;prHub();var seq91=spImportSeq;ecoStop();prDraft===null&&spImportSeq===seq91+1'));
 check('bad stored data not deleted',()=>run('localStorage.setItem(spKey,"bad");prHub();prDraft===null&&localStorage.getItem(spKey)==="bad"&&app.innerHTML.includes("Không đọc được")'));
 check('schema and catalog unchanged',()=>run('spWrite(mix91);epRoutes.length===49&&epGroups.length===10&&dsJourneys.length===7&&epChecks().every(x=>x.ok)'));
-check('current shell files present',()=>{const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8');const assets=[...sw.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return assets.length===84&&new Set(assets).size===84&&assets.every(a=>fs.existsSync(path.join(dir,a)))&&assets.includes('pilot-review.js')&&sw.includes("prefix+'10.2-brand'")});
+check('current shell files present',()=>{const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8');const assets=[...sw.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return assets.length===96&&new Set(assets).size===96&&assets.every(a=>fs.existsSync(path.join(dir,a)))&&assets.includes('pilot-review.js')&&sw.includes("prefix+'21.1.0'")});
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);

@@ -1,9 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-vm.runInContext(fs.readFileSync(path.join(dir,'slides-template.js'),'utf8'),context,{filename:'slides-template.js'});
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context);const results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 
@@ -37,7 +35,8 @@ check('source display and reveal cards',()=>run(`csSession={s:src,b:built};csRen
 check('approval required for export/save',()=>run(`csEl('csApprove').checked=false;try{csApproved();false}catch{true}`));
 check('approval returns current draft only',()=>run(`csEl('csApprove').checked=true;csApproved().b===built`));
 check('speech unsupported fails with useful message',()=>run(`csSpeak();csEl('csAudioStatus').textContent.includes('không hỗ trợ')`));
+vm.runInContext(fs.readFileSync(path.join(dir,'slides-template.js'),'utf8'),context,{filename:'slides-template.js'});
 check('PPTX DOCX XLSX blob construction',()=>run(`ecoPptx(built.slides).size>1000&&sxDoc(csText(src,built)).size>100&&sxSheet([['Câu hỏi','Đáp án'],[built.cards[0].cloze.q,built.cards[0].cloze.answer]]).size>100`));
-check('versioned shell contains module',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'10.2-brand'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./content-studio.js'));
+check('versioned shell contains module',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.1.0'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./content-studio.js'));
 check('14 integration checks still pass',()=>run(`epChecks().length===14&&epChecks().every(r=>r.ok)`));
 (async()=>{if(process.env.CS_EXPORT_DIR){const dest=process.env.CS_EXPORT_DIR;fs.mkdirSync(dest,{recursive:true});for(const [name,expr] of [['sample.pptx','ecoPptx(built.slides)'],['sample.docx','sxDoc(csText(src,built))'],['sample.xlsx',"sxSheet([['Câu hỏi','Đáp án'],...built.cards.filter(c=>c.cloze).map(c=>[c.cloze.q,c.cloze.answer])])"]]){fs.writeFileSync(path.join(dest,name),Buffer.from(await run(expr).arrayBuffer()));}fs.writeFileSync(path.join(dest,'sample.svg'),run('csSvg(src,built)'));fs.writeFileSync(path.join(dest,'mind.svg'),run('csSvg(src,built,true)'));}results.forEach((s,i)=>console.log(`${i+1}. PASS ${s}`));console.log('TOTAL',results.length)})().catch(e=>{console.error(e);process.exitCode=1});

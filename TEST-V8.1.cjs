@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},focus(){this.focused=true},scrollIntoView(){this.scrolled=true}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 function reject(name,s){check(name,()=>{assert.throws(()=>run(s));return true})}
@@ -48,7 +47,7 @@ check('no microphone or media recording',()=>!fs.readFileSync(path.join(dir,'mob
 check('viewport preserves zoom and safe areas',()=>html.includes('viewport-fit=cover')&&!/user-scalable=no|maximum-scale=1/.test(html));
 check('mobile toolbar connected and labelled',()=>html.includes('aria-controls="mxSidebar"')&&html.includes('data-open="false"')&&html.includes('onclick="sfHome()"'));
 check('mobile stylesheet responsive',()=>{let s=fs.readFileSync(path.join(dir,'mobile-experience.css'),'utf8');return s.includes('@media(max-width:850px)')&&s.includes('@media(max-width:350px)')&&s.includes('min-height:44px')&&s.includes('safe-area-inset-bottom')});
-check('PWA assets and version',()=>{let s=fs.readFileSync(path.join(dir,'sw.js'),'utf8');return s.includes("prefix+'10.2-brand'")&&s.includes('./mobile-experience.js')&&s.includes('./mobile-experience.css')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name.includes('V10.0')});
+check('PWA assets and version',()=>{let s=fs.readFileSync(path.join(dir,'sw.js'),'utf8');return s.includes("prefix+'21.1.0'")&&s.includes('./mobile-experience.js')&&s.includes('./mobile-experience.css')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name==='AI THỰC CHIẾN'});
 check('apple touch icon included',()=>html.includes('rel="apple-touch-icon" href="icon-192.png"'));
 check('event capture and deferred prompt',()=>run('var events={};var window={addEventListener:(n,f)=>events[n]=f,scrollTo(){}};mxInit();var prevented=false;events.beforeinstallprompt({prompt(){},preventDefault(){prevented=true}});prevented&&mxSnapshot().install'));
 check('appinstalled clears offer',()=>run('events.appinstalled();!mxPrompt&&!mxSnapshot().install'));
