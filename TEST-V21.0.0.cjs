@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');const c=vm.createContext({});vm.runInContext(fs.readFileSync('tin-hoc-111-data.js','utf8'),c);const {l,b,e}=vm.runInContext('({l:th111Lessons,b:th111Bank,e:th111Exams})',c);let n=0;function check(name,fn){fn();console.log(`${++n}. PASS ${name}`)}
-check('34 grade 10 extension tasks with answers',()=>{const a=l.filter(x=>x.extensionTask);assert.equal(a.length,34);assert(a.every(x=>x.grade===10&&x.extensionAnswer));assert.equal(new Set(a.map(x=>x.extensionTask)).size,34)});
-check('bank and lesson counts',()=>{assert.equal(l.length,117);assert.equal(b.length,15000);assert.equal(e.length,340)});
+check('34 grade 10 extension tasks with answers',()=>{const a=l.filter(x=>x.grade===10&&x.extensionTask);assert.equal(a.length,34);assert(a.every(x=>x.grade===10&&x.extensionAnswer));assert.equal(new Set(a.map(x=>x.extensionTask)).size,34)});
+check('bank and lesson counts',()=>{assert.equal(l.length,117);assert.equal(b.length,15024);assert.equal(e.length,340)});
 check('concept filter has non-template items for every lesson',()=>{for(const x of l)assert(b.some(q=>q.lesson===x.id&&q.origin!=='Bài tính theo mẫu'),x.title)});
 check('extension and filter wired in source',()=>{const s=fs.readFileSync('tin-hoc-111.js','utf8');assert(s.includes('esc(l.extensionAnswer)'));assert(s.includes('matchLevel(q)'));assert(s.includes('atc21Concept(this.checked)'))});

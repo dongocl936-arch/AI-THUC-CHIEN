@@ -50,6 +50,6 @@ check('QA still passes',()=>run('epChecks().length===14&&epChecks().every(x=>x.o
  run(`oeWrite([r]);oeHub();oeEl('oePreview').isConnected=true;`);
  await run(`oeImport({files:[{size:100,text:async()=>JSON.stringify(oeEnvelope([r2]))}]})`);
  check('approved import merges',()=>run(`oeEl('oeImportConsent').checked=true;oeCommit();oeRead().length===2&&oePending===null`));
- check('shell includes new module and version',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.1.0'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./open-education.js'));
+ check('shell includes new module and version',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'25.0.0'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./open-education.js'));
  results.forEach((s,i)=>console.log(`${i+1}. PASS ${s}`));console.log('TOTAL',results.length);
 })().catch(e=>{console.error(e);process.exitCode=1});
