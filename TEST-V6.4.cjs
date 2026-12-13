@@ -46,5 +46,5 @@ check('matrix remove invalidates forms',()=>run(`iaRemoveRow(0);iaCurrentForms==
 check('draft approval guard',()=>run(`iaDraftUI();iaDrafts=drafts;iaEl('iaDraftApprove').checked=false;iaSaveDraft();exRead().length===b.length&&iaEl('iaStatus').textContent.includes('xác nhận')`));
 check('Excel and Word blobs',()=>run(`sxSheet([['Điểm',10]]).size>100&&sxDoc(exExamText(forms[0],false)).size>100`));
 check('QA 14/14',()=>run(`epChecks().length===14&&epChecks().every(x=>x.ok)`));
-check('cache and manifest',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.1.0'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./intelligent-assessment.js')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN');
+check('cache and manifest',()=>fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'25.0.0'")&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./intelligent-assessment.js')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN');
 results.forEach((x,i)=>console.log(`${i+1}. PASS ${x}`));console.log('TOTAL '+results.length);

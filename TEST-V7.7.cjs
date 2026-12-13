@@ -1,16 +1,15 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 function reject(name,s){check(name,()=>{assert.throws(()=>run(s));return true})}
 const before=JSON.stringify([...mem]);
 run(`var today='2026-12-10',p=slDefault(),h=[{id:1,status:'AC',passed:5},{id:2,status:'WA',passed:2},{id:3,status:'AC',passed:1},{id:999,status:'AC',passed:5},{id:4,status:'CE',passed:0},{id:1,status:'WA',passed:0}];p.reviews[1]={stage:0,score:5,last:'2026-12-09',due:today};p.reviews[2]={stage:0,score:2,last:today,due:'2026-12-11'};p.reviews[3]={stage:0,score:5,last:today,due:'2026-12-11'};var e=alEvidence({1:5,2:2,3:1,4:4,5:0,6:8,7:'5'},h,p,today),c={track:'mixed',level:0,minutes:20},days=alPlan(e,c),tasks=days.flatMap(d=>d.tasks);`);
 check('60 AI items',()=>run('e.ai.length===60'));
-check('180 Python items',()=>run('e.py.length===180'));
-check('group totals conserved',()=>run('e.groups.reduce((n,g)=>n+g.total,0)===240&&e.groups.every(g=>g.total===g.new+g.practice+g.passed)'));
+check('500 Python items',()=>run('e.py.length===500'));
+check('group totals conserved',()=>run('e.groups.reduce((n,g)=>n+g.total,0)===560&&e.groups.every(g=>g.total===g.new+g.practice+g.passed)'));
 check('zero is attempted',()=>run("e.ai[4].state==='practice'&&e.ai[4].score===0"));
 check('invalid scores unknown',()=>run("e.ai[5].state==='new'&&e.ai[6].state==='new'"));
 check('AC retained after later failed attempt',()=>run("e.py[0].state==='passed'"));
@@ -44,5 +43,5 @@ check('session customization',()=>run("alHub();document.getElementById('alTrack'
 check('invalid config preserves old session',()=>run("document.getElementById('alTrack').value='python';alApply();alSession.track==='ai'&&document.getElementById('alNotice').textContent.length>0"));
 check('AI tutor prepares only title, no scores or history',()=>run("var calls=0;localEngine={chat:{completions:{create(){calls++}}}};alTutor(1);calls===0&&document.getElementById('localQuestion').value.includes(lessons[0].title)&&document.getElementById('localScope').value==='lesson'&&!document.getElementById('localUseHistory').checked&&!document.getElementById('amUse').value"));
 check('catalog and QA intact',()=>run('epRoutes.length===49&&epChecks().length===14&&epChecks().every(x=>x.ok)'));
-check('PWA shell',()=>html.includes('src="adaptive-learning.js"')&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./adaptive-learning.js')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name.includes('V10.0'));
+check('PWA shell',()=>html.includes('src="adaptive-learning.js"')&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes('./adaptive-learning.js')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name==='AI THỰC CHIẾN');
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);

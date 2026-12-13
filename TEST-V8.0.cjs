@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const dir=__dirname;const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');const mem=new Map();const els=new Map();const element=()=>({innerHTML:'',textContent:'',value:'',isConnected:true,dataset:{},setAttribute(){},addEventListener(){}});const document={querySelector(k){if(!els.has(k))els.set(k,element());return els.get(k)},getElementById(k){return this.querySelector('#'+k)},querySelectorAll(){return []},documentElement:{dataset:{}}};
 const context=vm.createContext({console,document,atob,btoa,localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},navigator:{},location:{protocol:'file:'},matchMedia:()=>({matches:false}),alert(){},confirm:()=>true,setTimeout,clearTimeout,setInterval,clearInterval,TextEncoder,TextDecoder,Blob,URL,crypto:require('crypto').webcrypto,Date,AbortSignal,fetch:async()=>{throw Error("unexpected network")}});
-for(const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)){vm.runInContext(fs.readFileSync(path.join(dir,m[1]),'utf8'),context,{filename:m[1]});}
-const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];vm.runInContext(inline,context,{filename:'index-inline.js'});
+require('./test-loader.cjs')(html,context,dir);
 
 const run=s=>vm.runInContext(s,context),results=[];function check(name,fn){assert(fn(),name);results.push(name)}
 function reject(name,s){check(name,()=>{assert.throws(()=>run(s));return true})}
@@ -41,7 +40,7 @@ check('invalid data reported, not overwritten',()=>{const key=run('v3Keys[0]');m
 check('export TXT Blob',()=>run('var out=[];sxDownload=(name,b)=>out.push({name,b});ssExport();out.length===1&&out[0].name.endsWith(".txt")&&out[0].b instanceof Blob&&out[0].b.size>100'));
 check('manual marks never change automatic checks',()=>run('ssToggle(1,true);ssSnapshot().passed===snap.passed&&ssSnapshot().manual[1]'));
 check('cache asset coverage',()=>{const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8');const cache=new Set([...sw.matchAll(/\x27\.\/([^\x27]+)\x27/g)].map(x=>x[1]));return [...html.matchAll(/<script src="([^"]+)"/g),...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].every(x=>cache.has(x[1]))&&[...cache].every(x=>fs.existsSync(path.join(dir,x)))&&cache.has('smart-school.css')&&cache.has('smart-school.js')});
-check('manifest version',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name.includes('V10.0'));
-check('sidebar readiness button',()=>html.includes('onclick="ssRelease()"'));
+check('manifest version',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).name==='AI THỰC CHIẾN');
+check('sidebar readiness button',()=>run('document.querySelector(".ui-role-nav").innerHTML.includes("ssRelease()")'));
 check('mobile CSS',()=>fs.readFileSync(path.join(dir,'smart-school.css'),'utf8').includes('@media(max-width:480px)'));
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);

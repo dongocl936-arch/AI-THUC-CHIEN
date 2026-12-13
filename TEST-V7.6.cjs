@@ -35,6 +35,7 @@ run(`kbWrite([kbMake('Thí nghiệm Zeta','demo','paste',[{loc:'Đoạn 1',text:
 check('explicit personal scope reads synthetic document',()=>run(`personal.research.refs.every(x=>x.title==='Thí nghiệm Zeta')&&personal.research.source.source.includes('cá nhân')`));
 check('builtin scope excludes personal document',()=>run(`maRun(input).research.refs.every(x=>x.title!=='Thí nghiệm Zeta')`));
 run(`localStorage.removeItem(kbKey)`);
+vm.runInContext(fs.readFileSync(path.join(dir,'slides-template.js'),'utf8'),context,{filename:'slides-template.js'});
 const doc=run('sxDoc(result.text)'),ppt=run('ecoPptx(result.teaching.slides)');check('actual export blobs',()=>doc instanceof Blob&&ppt instanceof Blob&&doc.size>1000&&ppt.size>1000);
 
 check('payload excludes full raw source and history',()=>run(`var payload=maReviewPayload(result);payload.length<=9000&&!Object.hasOwn(JSON.parse(payload),'research')&&!Object.hasOwn(JSON.parse(payload),'history')`));

@@ -36,6 +36,7 @@ run(`auHub();var setForm=()=>{for(const [k,val] of Object.entries({auTopic:base.
 check('UI blocks save and export before review',()=>run(`auAction('word');auAction('save');auAction('history');downloads.length===0&&!localStorage.getItem(auKey)&&!localStorage.getItem(tsKey)`));
 check('UI blocks modified result even when checkbox selected',()=>run(`auEl('auApprove').checked=true;auEl('auOut').value+=' tamper';auAction('word');downloads.length===0`));
 check('UI blocks stale configuration',()=>run(`auEl('auOut').value=auLast.text;auEl('auTopic').value='Khác';auAction('word');downloads.length===0`));
+vm.runInContext(fs.readFileSync(path.join(dir,'slides-template.js'),'utf8'),context,{filename:'slides-template.js'});
 run(`setForm();auExecute();auEl('auApprove').checked=true;auAction('word');auAction('slides')`);
 check('approved DOCX and PPTX blobs generated',()=>run(`downloads.length===2&&downloads[0].name.endsWith('.docx')&&downloads[1].name.endsWith('.pptx')&&downloads.every(x=>x.blob instanceof Blob&&x.blob.size>100)`));
 check('approved Teacher Studio save once',()=>run(`auAction('save');auAction('save');tsRead().length===1&&tsRead()[0].text===auLast.text`));
