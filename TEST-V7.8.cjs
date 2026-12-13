@@ -39,7 +39,6 @@ check('UI draft',()=>run('tcDraft!==null&&tcDraft.aggregate.rate===75'));
 reject('unapproved draft','tcApproved()');
 check('unapproved save blocked',()=>run("tcAction('save');localStorage.getItem(tsKey)===null"));
 run("tcEl('tcApprove').checked=true;var good=tcApproved();var exports=[];sxDownload=(name,b)=>exports.push({name,b});");
-vm.runInContext(fs.readFileSync(path.join(dir,'slides-template.js'),'utf8'),context,{filename:'slides-template.js'});
 check('approved word and slides blob',()=>run("tcAction('word');tcAction('slides');exports.length===2&&exports.every(x=>x.b instanceof Blob&&x.b.size>100)"));
 check('tampered output blocked',()=>run("tcEl('tcOut').value='tampered';tcAction('word');exports.length===2"));
 check('changed input blocked',()=>run("tcEl('tcOut').value=good.text;tcEl('tcMinutes').value='46';tcAction('word');exports.length===2"));

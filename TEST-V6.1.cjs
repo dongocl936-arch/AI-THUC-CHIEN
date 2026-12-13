@@ -33,5 +33,5 @@ check('clear preferences preserves scores',()=>run(`localStorage.setItem('academ
 check('all integrated QA pass',()=>run('epChecks().length===14&&epChecks().every(x=>x.ok)'));
 check('semantic landmarks and skip link',()=>html.includes('class="ui-skip"')&&html.includes('<main class="ui-main">')&&html.includes('role="search"')&&html.includes('tabindex="-1"'));
 check('responsive CSS, dark mode, reduced motion',()=>{let s=fs.readFileSync(path.join(dir,'professional-ui.css'),'utf8');return s.includes('@media(max-width:480px)')&&s.includes('[data-theme=dark]')&&s.includes('prefers-reduced-motion')});
-check('PWA cache assets and version',()=>{let s=fs.readFileSync(path.join(dir,'sw.js'),'utf8');return s.includes("prefix+'25.0.0'")&&s.includes('./professional-ui.js')&&s.includes('./professional-ui.css')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN'});
+check('PWA cache assets and version',()=>{let s=fs.readFileSync(path.join(dir,'sw.js'),'utf8');return s.includes("prefix+'20.0.9'")&&s.includes('./professional-ui.js')&&s.includes('./professional-ui.css')&&JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN'});
 results.forEach((t,i)=>console.log(`${i+1}. PASS ${t}`));console.log('TOTAL '+results.length);

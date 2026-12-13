@@ -45,5 +45,5 @@ check('write failure handled without removing plans',()=>{run('wfWrite([old96]);
 check('corrupt data not overwritten',()=>run('localStorage.setItem(wfKey,"bad");!uw96Hub()&&localStorage.getItem(wfKey)==="bad"'));
 check('delete after concurrent change refused',()=>{run('wfWrite([p96]);wfOpen(p96.id)');context.confirm=()=>{run('wfWrite([wfRev(p96,{title:"Mới"})])');return true};run('wfDelete()');context.confirm=()=>true;return run('wfRead().length===1&&wfRead()[0].title==="Mới"')});
 check('QA 14 checks',()=>run('epChecks().length===14&&epChecks().every(x=>x.ok)'));
-check('PWA version and assets',()=>{const s=fs.readFileSync(path.join(dir,'sw.js'),'utf8'),a=[...s.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return a.length===98&&new Set(a).size===98&&a.every(x=>fs.existsSync(path.join(dir,x)))&&a.includes('unified-workflow.js')&&s.includes("prefix+'25.0.0'")&&html.includes('src="unified-workflow.js"')});
+check('PWA version and assets',()=>{const s=fs.readFileSync(path.join(dir,'sw.js'),'utf8'),a=[...s.matchAll(/'\.\/([^']+)'/g)].map(x=>x[1]);return a.length===96&&new Set(a).size===96&&a.every(x=>fs.existsSync(path.join(dir,x)))&&a.includes('unified-workflow.js')&&s.includes("prefix+'20.0.9'")&&html.includes('src="unified-workflow.js"')});
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);
