@@ -3,7 +3,7 @@ function qaCRC(bytes){let crc=-1;for(const b of bytes){crc^=b;for(let i=0;i<8;i+
 function qaChecks(){const checks=[];function check(name,fn){try{if(!fn())throw Error('Không đạt');checks.push({name,ok:true,detail:'Đạt'})}catch(e){checks.push({name,ok:false,detail:String(e.message||e).slice(0,300)})}}
  check('Giáo trình: 60 bài, 300 câu theo bài',()=>lessons.length===60&&new Set(lessons.map(l=>l.id)).size===60&&lessons.every(l=>l.quiz.length===5&&l.quiz.every(q=>Array.isArray(q[1])&&new Set(q[1]).size===q[1].length&&Number.isInteger(q[2])&&q[2]>=0&&q[2]<q[1].length)));
  check('Ngân hàng dự thảo: 300 câu hợp lệ',()=>{const b=v31Bank();return b.length===300&&b.every(exValid)&&new Set(b.map(q=>q.id)).size===300});
- check('Lập trình: 180 bài, 900 test',()=>judgeProblems.length===180&&new Set(judgeProblems.map(p=>p.id)).size===180&&judgeProblems.every(p=>p.cases.length===5&&p.cases.every(t=>typeof t.input==='string'&&typeof t.expected==='string')));
+ check('Lập trình: 500 bài, 2.500 test',()=>judgeProblems.length===500&&new Set(judgeProblems.map(p=>p.id)).size===500&&judgeProblems.every(p=>p.cases.length===5&&p.cases.every(t=>typeof t.input==='string'&&typeof t.expected==='string')));
  check('Olympic: 80 bài và 10 đề luyện',()=>olympicProblems.length===80&&olympicSets().length===10&&olympicSets().every(ps=>ps.length===3&&new Set(ps.map(p=>p.group)).size===3));
  check('Học liệu RAG: 370 tài liệu',()=>ragBuild(false).docs.length===370);
  check('Dữ liệu sao lưu hiện tại',()=>{const data={};for(const k of v3Keys){const v=localStorage.getItem(k);if(v!==null)data[k]=v}v3Validate({format:'GA365-platform',version:1,data});return true});

@@ -1,0 +1,60 @@
+# Báo cáo V20.0.7 FREE
+- Kế thừa V20.0.6; nạp mẫu PPTX cục bộ ngay khi khởi động (148.067 byte), thay vì tải khi xuất lần đầu.
+- Giọng đọc chỉ chọn giọng tiếng Việt cục bộ, kể cả phân hệ Tin học.
+- Đồng bộ định danh cache và kỳ vọng phiên bản trong kiểm thử.
+- Kết quả Node: 42/51 bộ đạt. Kiểm thử V8.2 không đạt do yêu cầu tải mẫu PPTX theo nhu cầu; đây là đánh đổi kỹ thuật, chưa đo hiệu năng.
+- Chưa kiểm thử thiết bị thật, Google Form, triển khai GitHub, chất lượng học liệu hay xuất tài liệu bằng trình duyệt thật.
+- Không sửa dữ liệu học liệu hoặc khóa lưu trữ.
+
+## Kết quả từng bộ
+- FAIL TEST-V10.0.cjs
+- FAIL TEST-V10.1.cjs
+- PASS TEST-V20.0.1.cjs
+- PASS TEST-V20.0.3.cjs
+- PASS TEST-V20.0.5.cjs
+- PASS TEST-V20.0.6.cjs
+- PASS TEST-V4.3.cjs
+- PASS TEST-V4.4.cjs
+- PASS TEST-V4.5.cjs
+- PASS TEST-V5.0.cjs
+- PASS TEST-V5.1.cjs
+- PASS TEST-V5.2.cjs
+- PASS TEST-V5.3.cjs
+- PASS TEST-V5.4.cjs
+- PASS TEST-V5.5.cjs
+- PASS TEST-V6.0.cjs
+- PASS TEST-V6.1.cjs
+- PASS TEST-V6.2.cjs
+- FAIL TEST-V6.3.cjs
+- PASS TEST-V6.4.cjs
+- PASS TEST-V6.5.cjs
+- PASS TEST-V7.0.cjs
+- FAIL TEST-V7.1.cjs
+- PASS TEST-V7.2.cjs
+- PASS TEST-V7.3.cjs
+- PASS TEST-V7.4.cjs
+- PASS TEST-V7.5.cjs
+- PASS TEST-V7.6.cjs
+- FAIL TEST-V7.7.cjs
+- PASS TEST-V7.8.cjs
+- PASS TEST-V7.9.cjs
+- FAIL TEST-V8.0.cjs
+- PASS TEST-V8.1.cjs
+- FAIL TEST-V8.2.cjs
+- PASS TEST-V8.3.cjs
+- PASS TEST-V8.4.cjs
+- PASS TEST-V8.5.cjs
+- PASS TEST-V8.6.cjs
+- PASS TEST-V8.7.cjs
+- PASS TEST-V8.8.cjs
+- PASS TEST-V8.9.cjs
+- FAIL TEST-V9.0.cjs
+- PASS TEST-V9.1.cjs
+- PASS TEST-V9.2.cjs
+- PASS TEST-V9.3.cjs
+- PASS TEST-V9.4.cjs
+- FAIL TEST-V9.5.cjs
+- PASS TEST-V9.6.cjs
+- PASS TEST-V9.7.cjs
+- PASS TEST-V9.8.cjs
+- PASS TEST-V9.9.cjs

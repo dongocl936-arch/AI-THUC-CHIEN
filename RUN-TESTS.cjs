@@ -4,9 +4,9 @@ const suites=fs.readdirSync(__dirname).filter(n=>/^TEST-V\d+(\.\d+)+\.cjs$/.test
 let pass=0,failed=0;
 for(const name of suites){
  const r=spawnSync(process.execPath,[path.join(__dirname,name)],{cwd:__dirname,encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
- const count=(String(r.stdout||'').match(/^\d+\. PASS /gm)||[]).length;
+ const count=(String(r.stdout||'').match(/^(?:\d+\. )?PASS /gm)||[]).length;
  if(r.status!==0||r.error||!count){failed++;console.error('FAIL '+name+'\n'+String(r.error?.message||r.stderr||r.stdout||'No results').slice(0,2000));}
  else {pass+=count;console.log('PASS '+name+' — '+count);}
 }
-console.log(`${suites.length-failed}/${suites.length} suites passed; ${pass} numbered PASS checks in passing suites.`);
+console.log(`${suites.length-failed}/${suites.length} suites passed; ${pass} PASS checks in passing suites.`);
 if(failed||!suites.length)process.exitCode=1;

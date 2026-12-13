@@ -23,8 +23,8 @@ function qa97Audit(){
  add('Đánh giá','Câu hỏi Tin học dự thảo sai cấu trúc hoặc mã trùng',()=>{const b=v31Bank();return Math.abs(b.length-300)+bad(b,qa97BankQuestion)+qa97Dup(b.map(q=>q.id));});
  add('Đánh giá','Câu dẫn lặp trong ngân hàng Tin học (không kết luận lỗi)',()=>qa97Dup(v31Bank().map(q=>qa97Norm(q.text))),true);
  add('Đánh giá','Câu dẫn lặp trong 342 câu AI (không kết luận lỗi)',()=>qa97Dup([...lessonQs(),...fixedQs()].map(q=>qa97Norm(q[0]))),true);
- add('Lập trình','Bài lập trình sai cấu trúc, mã trùng hoặc số lượng lệch',()=>Math.abs(judgeProblems.length-180)+qa97Dup(judgeProblems.map(p=>p.id))+bad(judgeProblems,qa97Problem));
- add('Lập trình','Ca kiểm thử sai kiểu hoặc số lượng lệch',()=>Math.abs(judgeProblems.flatMap(p=>p.cases).length-900)+bad(judgeProblems.flatMap(p=>p.cases),qa97Case));
+ add('Lập trình','Bài lập trình sai cấu trúc, mã trùng hoặc số lượng lệch',()=>Math.abs(judgeProblems.length-500)+qa97Dup(judgeProblems.map(p=>p.id))+bad(judgeProblems,qa97Problem));
+ add('Lập trình','Ca kiểm thử sai kiểu hoặc số lượng lệch',()=>Math.abs(judgeProblems.flatMap(p=>p.cases).length-2500)+bad(judgeProblems.flatMap(p=>p.cases),qa97Case));
  add('Lập trình','Bài Olympic thiếu lời giải/ý tưởng/độ phức tạp',()=>Math.abs(olympicProblems.length-80)+bad(olympicProblems,p=>[p.solution,p.idea,p.complexity].every(qa97Text)));
  add('Lập trình','Đề Olympic thiếu bài hoặc chuyên đề trùng',()=>{const sets=olympicSets();return Math.abs(sets.length-10)+bad(sets,s=>s.length===3&&new Set(s.map(p=>p.group)).size===3&&s.every(p=>olympicProblems.includes(p)));});
  add('Tri thức','Tài liệu RAG thiếu trường hoặc mã trùng trong loại',()=>{const a=ragBuild(false).docs;return Math.abs(a.length-370)+bad(a,qa97Doc)+qa97Dup(a.map(d=>JSON.stringify([d.type,d.id])));});

@@ -1,0 +1,17 @@
+{
+  "total": 15024,
+  "counts": {
+    "Câu kiến thức kế thừa": 702,
+    "Biến thể theo mẫu": 798,
+    "Tình huống mới": 56,
+    "Bài vận dụng mới": 599,
+    "Bài tính theo mẫu": 12845,
+    "Tình huống V21.3.0": 24
+  },
+  "checked": 12845,
+  "unique": 15024,
+  "duplicates": [],
+  "conflicts": [],
+  "issues": [],
+  "exams": 340
+}
