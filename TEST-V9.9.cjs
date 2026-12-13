@@ -22,5 +22,5 @@ check('leaving does not clear deployment checklist',()=>run('dr98Set("lab","pass
 check('cleanup invalidation does not write storage',()=>{const before=JSON.stringify([...mem]);run('qa97Hub();dr98Hub();ecoStop()');return before===JSON.stringify([...mem])});
 check('current guide and report links',()=>run('ecoHelp();app.innerHTML.includes("GUIDE-V10.0.txt")&&app.innerHTML.includes("TEST-V10.0.txt")'));
 check('catalog invariants',()=>run('epRoutes.length===49&&epGroups.length===10&&epChecks().length===14&&epChecks().every(x=>x.ok)'));
-check('current manifest and cache version',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN'&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'21.0.0'"));
+check('current manifest and cache version',()=>JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8')).name==='AI THỰC CHIẾN'&&fs.readFileSync(path.join(dir,'sw.js'),'utf8').includes("prefix+'25.0.0'"));
 results.forEach((r,i)=>console.log(`${i+1}. PASS ${r}`));console.log('TOTAL '+results.length);

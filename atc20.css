@@ -17,3 +17,19 @@
 .th-question>p[role=status]:empty{display:none}
 #atc111Form>h3{margin:22px 0 12px}
 #atc111Form .th112-context{box-sizing:border-box;max-width:100%;min-width:0;overflow-wrap:anywhere}
+
+/* V20.0.2: contain question content without clipping or hiding overflow. */
+.ui-main,.ui-main #app,.th-page,.th-page form,.th-page .th-box{min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+.th-page #atc111Form .th-question{display:flow-root;border:1px solid var(--th-line);border-radius:14px;background:var(--th-surface);padding:clamp(12px,2vw,22px)}
+#atc111Form .th-question-title,#atc111Form .th-question>p,#atc111Form .th-question>small{max-inline-size:100%;overflow-wrap:anywhere;word-break:normal}
+.th-page #atc111Form .th-choice{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;min-height:44px;gap:10px;cursor:pointer}
+.th-page #atc111Form .th-choice input{width:20px;height:20px;padding:0;margin:3px 0 0}
+.th-choice-text{display:block;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#atc111Form .th-choice:focus-within{outline:2px solid var(--th-green);outline-offset:2px}
+#atc111Form .th112-context p{white-space:pre-wrap;overflow-wrap:anywhere}
+#atc111Form>button{max-width:100%;white-space:normal}
+.th-page .th-buttons>button,.th-page .th-grades>button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:480px){.mx-toolbar button{flex:1 1 85px}.th-page #atc111Form .th-choice{padding:10px;gap:8px}.th-page .th-hero{padding:16px}.th-page #atc111Form .th-question{margin-bottom:12px}}
+
+/* V25: keep controls and long content inside cards on narrow screens. */
+.th-page,.th-page .th-box,.th-page .th-grid>*{min-width:0;overflow-wrap:anywhere;box-sizing:border-box}.th-page input,.th-page select,.th-page textarea,.th-page progress,.th-page svg{max-width:100%;box-sizing:border-box}.th-page button{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px}.th-page table{display:block;max-width:100%;overflow-x:auto}.th-page input[type=file]{width:100%}
